@@ -15,7 +15,7 @@
     <header class="site-head">
       <div class="wrap">
         <a class="wordmark" href="index.html">Jones Anderson <small>vortex1</small></a>
-        <nav class="site-nav" aria-label="Main"><a href="index.html">Work</a><a href="index.html#robotics">Robotics</a><a href="school.html">School</a><a href="frc.html" aria-current="page">FRC</a><a href="gcode-simulator.html">G-code simulator</a><a href="mau5-simulator.html">Mau5head simulator</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav>
+        <nav class="site-nav" aria-label="Main"><a href="index.html">Work</a><a href="index.html#robotics">Robotics</a><a href="frc.html" aria-current="page">FRC</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav>
       </div>
     </header>
 
@@ -38,6 +38,16 @@
                     </select>
                 </div>
                 <span id="frc-last-updated" class="frc-last-updated"></span>
+            </div>
+
+            <!-- Season schedule -->
+            <div id="frc-season" class="frc-card frc-season-card">
+                <div class="frc-card-header">
+                    <h3 id="frc-season-title">Season</h3>
+                    <div class="frc-info-icon" data-tooltip="Every event BREAD is registered for this season. Tap one to load its matches.">i</div>
+                    <button id="frc-btn-season-cal" class="frc-btn frc-btn-secondary frc-season-cal" type="button" title="Download every event this season as all-day calendar entries.">Add season to calendar</button>
+                </div>
+                <div id="frc-season-body"><p class="frc-muted">Loading season...</p></div>
             </div>
 
             <!-- Next Match Countdown -->

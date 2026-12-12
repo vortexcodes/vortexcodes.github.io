@@ -35,7 +35,9 @@ Photos are resized to 1600 px JPEGs in the browser and saved to `media/work/`.
 | `contact.html` | Contact page built around ja@vortex1.dev (`/contact` redirects here) |
 | `about.html` | About me and the tools I use |
 | `log.html` | Old build log link; redirects home |
-| `school.html`, `frc.html`, `gcode-simulator.html`, `account.html`, `changelog.html` | Interactive pages |
+| `frc.html`, `account.html`, `changelog.html` | Interactive pages (the FRC viewer shows next season as soon as TBA lists our events) |
+| `gcode-simulator.html`, `mau5-simulator.html` | Simulators, linked from the Doron Velta and Mau5head v2 project pages (not in the nav) |
+| `school.html` | Retired; redirects home |
 | `site.css` | Design tokens and layout for every page |
 | `tools.css` | Extra styles for the interactive pages |
 | `site.js` | Renders projects and the photo viewer |

@@ -3,7 +3,8 @@
     "ski-gear-selector": "ridge",
     "deadmau5-helmet": "mau5head-v1",
     "sao-many-saos": "sao-many-saos",
-    "frc-cheat-sheet": "frc-cheat-sheet"
+    "frc-cheat-sheet": "frc-cheat-sheet",
+    "printer-music": "delta-printer"
   },
   "projects": [
     {
@@ -174,7 +175,7 @@
       "when": "Fall 2026",
       "kind": "Robotics",
       "status": "In progress",
-      "featured": true,
+      "featured": false,
       "summary": "A sealed case for the M4 Mac mini that runs vision on my FRC team's robot, designed to be machined from billet aluminum so the case itself is the heatsink. No fan, no stock power supply.",
       "cover": "media/work/mac-mini-case-2.jpg",
       "photos": [
@@ -196,7 +197,8 @@
         "The board mounts SoC-up and screws into the case; rear ports stay open"
       ],
       "team": true,
-      "writeup": "<p>BREAD's robot runs its vision code on an M4 Mac mini. The stock enclosure is bigger than it needs to be, its fan pulls dust in, and the USB-C cables can work loose. I'm designing a replacement around the bare logic board: a case cut from billet aluminum that seals the board in and pulls heat out through fins on the lid.</p><h3>Design targets</h3><ul><li>Fully sealed against dust</li><li>Better heat dissipation than the stock case</li><li>Machinable in our shop</li><li>USB-C cables held in securely</li><li>Small and lightweight</li></ul><h3>Getting dimensions</h3><p>I took the Mac mini apart to measure the board, then put it back together because the robot needed it for the offseason events without the billet case. I wrapped it in tape so dust wouldn't get in while I kept working on the CAD.</p><h3>Questioning my own project</h3><p>Partway through I pushed back on it. The case needs a lot of small features and different taps, it would likely weigh more than the stock case, and teams running other coprocessors mostly just conformal coat them. We talked through outsourcing the machining or printing it instead, and a teammate made a printed case with better cable retention to try at MadTown while the billet version kept going.</p><h3>Where it is now</h3><p>The general assembly is done in CAD. I'm pinning down the last dimensions with PLA test prints of the frame around the board before any aluminum gets cut.</p>"
+      "writeup": "<p>BREAD's robot runs its vision code on an M4 Mac mini. The stock enclosure is bigger than it needs to be, its fan pulls dust in, and the USB-C cables can work loose. I'm designing a replacement around the bare logic board: a case cut from billet aluminum that seals the board in and pulls heat out through fins on the lid.</p><h3>Design targets</h3><ul><li>Fully sealed against dust</li><li>Better heat dissipation than the stock case</li><li>Machinable in our shop</li><li>USB-C cables held in securely</li><li>Small and lightweight</li></ul><h3>Getting dimensions</h3><p>I took the Mac mini apart to measure the board, then put it back together because the robot needed it for the offseason events without the billet case. I wrapped it in tape so dust wouldn't get in while I kept working on the CAD.</p><h3>Questioning my own project</h3><p>Partway through I pushed back on it. The case needs a lot of small features and different taps, it would likely weigh more than the stock case, and teams running other coprocessors mostly just conformal coat them. We talked through outsourcing the machining or printing it instead, and a teammate made a printed case with better cable retention to try at MadTown while the billet version kept going.</p><h3>Where it is now</h3><p>The general assembly is done in CAD. I'm pinning down the last dimensions with PLA test prints of the frame around the board before any aluminum gets cut.</p>",
+      "hidden": true
     },
     {
       "slug": "fixture-plate",
@@ -228,7 +230,7 @@
       "kind": "Printers",
       "status": "Finished",
       "featured": true,
-      "summary": "A Doron Velta delta printer I built with a printed blue-and-purple frame. Later I taught it to play music with its stepper motors.",
+      "summary": "A Doron Velta delta printer I built with a printed blue-and-purple frame, then taught to play songs with its stepper motors. I also wrote a G-code simulator for it.",
       "cover": "media/work/delta-1.jpg",
       "photos": [
         "media/work/delta-1.jpg",
@@ -237,17 +239,21 @@
       "facts": {
         "Firmware": "Klipper",
         "Drivers": "TMC2209",
-        "Arms": "215 mm"
+        "Arms": "215 mm",
+        "Songs": "Happy Birthday, the Imperial March",
+        "Code": "Python G-code generator"
       },
-      "writeup": "<p>The Doron Velta is an open-source delta printer. Instead of X and Y axes, three carriages ride up and down three towers and the nozzle hangs between them on arms, so every move is all three motors working together. It's great to watch and harder to tune than a normal printer.</p><p>I built mine with a printed frame in blue and purple, TMC2209 drivers and 215 mm arms, running Klipper. It became my test machine for weird ideas: I wrote a <a href=\"gcode-simulator.html\">G-code simulator</a> that shows the arms in 3D and flags moves that would crash, and a script that makes it <a href=\"project.html?p=printer-music\">play songs with its steppers</a>.</p>",
+      "details": [
+        "Notes come from carriage speed: frequency ÷ steps per mm",
+        "Microstepping drops from 16× to 4× during playback for more volume",
+        "Percussion is a short, fast Z move; direction alternates so Z doesn't drift",
+        "Separate 10-second tuning files for each note, checked with a phone tuner"
+      ],
+      "writeup": "<p>The Doron Velta is an open-source delta printer. Instead of X and Y axes, three carriages ride up and down three towers and the nozzle hangs between them on arms, so every move is all three motors working together. It's great to watch and harder to tune than a normal printer.</p><p>I built mine with a printed frame in blue and purple, TMC2209 drivers and 215 mm arms, running Klipper. Then it became my test machine for weird ideas.</p><h3>Making it sing</h3><p>Stepper motors hum at a pitch set by how fast they step, so if you move a carriage at exactly the right speed, the motor plays a note. I wrote a Python script that turns songs into G-code, and the printer plays them.</p><p>Each note's carriage speed is its frequency divided by the steps per millimeter. During playback the script drops microstepping from 16× to 4×, because coarser steps are louder. It can play chords, and percussion hits are short, fast Z moves that alternate direction so the head doesn't drift over the song.</p><p>To tune it I made a separate 10-second file for each note and checked it with a phone tuner. So far it plays Happy Birthday and the Imperial March.</p><h3>G-code simulator</h3><p>To see what a file will do before the printer runs it, I wrote a <a href=\"gcode-simulator.html\">G-code simulator</a> that shows the arms in 3D and flags moves that would crash.</p>",
       "links": [
         {
-          "label": "G-code simulator",
+          "label": "Open the G-code simulator",
           "href": "gcode-simulator.html"
-        },
-        {
-          "label": "Delta Printer Music",
-          "href": "project.html?p=printer-music"
         }
       ]
     },
@@ -320,32 +326,6 @@
         "Next": "Rapid Burner toolhead: Dragon UHF, Orbiter 2.5, ZeroClick"
       },
       "writeup": "<p>The V0.2 is Voron's smallest printer, a 120 mm cube build volume in a frame you can carry. I wanted something small and fast to bring places, so I picked up a Formbot kit and configured it from scratch.</p><p>It runs on a BTT SKR Pico with a CB1 as the Klipper host. I got sensorless homing working on Klipper. Next is a Rapid Burner toolhead with a Dragon UHF hotend, an Orbiter 2.5 extruder and a ZeroClick probe.</p>"
-    },
-    {
-      "slug": "printer-music",
-      "name": "Delta Printer Music",
-      "sort": "2026-06",
-      "when": "Summer 2026",
-      "kind": "Software",
-      "status": "Finished",
-      "summary": "A Python G-code generator that plays songs on my delta printer's stepper motors, including chords and percussion hits.",
-      "facts": {
-        "Machine": "My delta printer",
-        "Code": "Python G-code generator",
-        "Songs": "Happy Birthday, the Imperial March"
-      },
-      "details": [
-        "Notes come from carriage speed: frequency ÷ steps per mm",
-        "Microstepping drops from 16× to 4× during playback for more volume",
-        "Percussion is a short, fast Z move; direction alternates so Z doesn't drift",
-        "Separate 10-second tuning files for each note, checked with a phone tuner"
-      ],
-      "cover": "media/work/delta-2.jpg",
-      "photos": [
-        "media/work/delta-2.jpg",
-        "media/work/delta-1.jpg"
-      ],
-      "writeup": "<p>Stepper motors hum at a pitch set by how fast they step, so if you move a carriage at exactly the right speed, the motor plays a note. I wrote a Python script that turns songs into G-code for my <a href=\"project.html?p=delta-printer\">delta printer</a>, and the printer plays them.</p><h3>How it works</h3><p>Each note's carriage speed is its frequency divided by the steps per millimeter. During playback the script drops microstepping from 16× to 4×, because coarser steps are louder. It can play chords, and percussion hits are short, fast Z moves that alternate direction so the head doesn't drift over the song.</p><p>To tune it I made a separate 10-second file for each note and checked it with a phone tuner. So far it plays Happy Birthday and the Imperial March.</p>"
     },
     {
       "slug": "sylvania-map",
@@ -491,7 +471,15 @@
         "Climber": "Climbed at about 145 lb, broke near 190 lb",
         "Season": "Won SF, Sacramento and the Archimedes Division"
       },
-      "writeup": "<p>In the first weeks of the 2026 season I worked on prototypes for the game's mechanisms. The game, REBUILT, has robots collecting foam balls called fuel, shooting them into a hub, and climbing a tower at the end.</p><h3>Intake</h3><p>Our intake prototype ended up holding every ball we owned, about 70. Fuel could get stuck on the bottom roller when it was full, but it never ripped the balls, and a piece of wood that balls were catching on got moved in the next version.</p><h3>Spindexer</h3><p>We tested a spindexer, a spinning floor that feeds balls toward the shooter. One thing we learned the hard way: a higher brush density only made it worse.</p><h3>Climber</h3><p>For the level 1 climb we built the climber onto a drive base and test bench, about 77 lb on its own and close to 90 lb with a battery. The first gearbox couldn't lift it once we added 65 lb of weight spread across the front, middle and back, about 40 lb less than we wanted to test with. With three 5:1 stages it climbed at around 145 lb total. We kept loading it until something broke, at about 190 lb.</p><p>The team's robot that season won the San Francisco and Sacramento district events, then went undefeated in qualifications and won the Archimedes Division at the Championship in Houston.</p>"
+      "writeup": "<p>In the first weeks of the 2026 season I worked on prototypes for the game's mechanisms. The game, REBUILT, has robots collecting foam balls called fuel, shooting them into a hub, and climbing a tower at the end.</p><h3>Intake</h3><p>Our intake prototype ended up holding every ball we owned, about 70. Fuel could get stuck on the bottom roller when it was full, but it never ripped the balls, and a piece of wood that balls were catching on got moved in the next version.</p><h3>Spindexer</h3><p>We tested a spindexer, a spinning floor that feeds balls toward the shooter. One thing we learned the hard way: a higher brush density only made it worse.</p><h3>Climber</h3><p>For the level 1 climb we built the climber onto a drive base and test bench, about 77 lb on its own and close to 90 lb with a battery. The first gearbox couldn't lift it once we added 65 lb of weight spread across the front, middle and back, about 40 lb less than we wanted to test with. With three 5:1 stages it climbed at around 145 lb total. We kept loading it until something broke, at about 190 lb.</p><p>The team's robot that season won the San Francisco and Sacramento district events, then went undefeated in qualifications and won the Archimedes Division at the Championship in Houston.</p>",
+      "cover": "media/work/rebuilt-spindexer-1.jpg",
+      "photos": [
+        "media/work/rebuilt-spindexer-1.jpg",
+        "media/work/rebuilt-intake-1.jpg",
+        "media/work/rebuilt-intake-2.jpg",
+        "media/work/rebuilt-climber-1.jpg",
+        "media/work/rebuilt-climber-2.jpg"
+      ]
     },
     {
       "slug": "spindexer-workshop",
@@ -525,7 +513,19 @@
         "Best result": "Won CalGames (1st pick, Alliance 1)",
         "Robots": "Lemon Puff and Crumbs (the B-bot)"
       },
-      "writeup": "<p>After the season the team kept competing: Sunset Showdown, Chezy Champs, the 10th Street Throwdown, CalGames, which we won, and MadTown. Offseason is when parts that survived the season finally wear out, so a lot of my work was finding what was breaking and fixing it before the next match.</p><h3>Shooter and indexer</h3><p>When the B-bot's shooter first fired, balls kept jamming on the way in. My read was that a TPU flap rotated in and physically blocked the path, and that there was a dead zone where balls sat with no roller touching them. A printed GT3 pulley was also melting, so I reworked its geometry and the team ordered aluminum ones.</p><h3>Between matches</h3><p>At events I added to the break lists: loose belts, a shooter ground bolt, swerve modules to swap, foam that fell off the polycarbonate. Back at the shop I worked on the robot's Mac mini coprocessor and <a href=\"project.html?p=mac-mini-case\">its case</a>.</p><h3>The pit</h3><p>With a teammate I reorganized the Sortimo storage in our pit. Taking out the vacuum and moving the center support post over an inch let us stack the last two Sortimo cases on top of the rest.</p>"
+      "writeup": "<p>After the season the team kept competing: Sunset Showdown, Chezy Champs, the 10th Street Throwdown, CalGames, which we won, and MadTown. Offseason is when parts that survived the season finally wear out, so a lot of my work was finding what was breaking and fixing it before the next match.</p><h3>Shooter and indexer</h3><p>When the B-bot's shooter first fired, balls kept jamming on the way in. My read was that a TPU flap rotated in and physically blocked the path, and that there was a dead zone where balls sat with no roller touching them. A printed GT3 pulley was also melting, so I reworked its geometry and the team ordered aluminum ones.</p><h3>Between matches</h3><p>At events I added to the break lists: loose belts, a shooter ground bolt, swerve modules to swap, foam that fell off the polycarbonate. Back at the shop I worked on the robot's Mac mini coprocessor.</p><h3>The pit</h3><p>With a teammate I reorganized the Sortimo storage in our pit. Taking out the vacuum and moving the center support post over an inch let us stack the last two Sortimo cases on top of the rest.</p>",
+      "cover": "media/work/offseason-madtown-1.jpg",
+      "photos": [
+        "media/work/offseason-madtown-1.jpg",
+        "media/work/offseason-madtown-2.jpg",
+        "media/work/offseason-madtown-3.jpg",
+        "media/work/offseason-madtown-4.jpg",
+        "media/work/offseason-bbot-shooter.jpg",
+        "media/work/offseason-belt-fix.jpg"
+      ],
+      "videos": [
+        "media/offseason-bbot-shooter.mp4"
+      ]
     }
   ]
 }
