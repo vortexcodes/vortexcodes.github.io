@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="media/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<title>Contact | Jones Anderson</title>
+<meta name="description" content="Email Jones Anderson at ja@vortex1.dev.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap">
+    <a class="wordmark" href="index.html">Jones Anderson <small>vortex1</small></a>
+    <nav class="site-nav" aria-label="Main"><a href="index.html">Work</a><a href="index.html#robotics">Robotics</a><a href="school.html">School</a><a href="frc.html">FRC</a><a href="gcode-simulator.html">G-code simulator</a><a href="mau5-simulator.html">Mau5head simulator</a><a href="about.html">About</a><a href="contact.html" aria-current="page">Contact</a></nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="page-head">
+    <h1>Contact</h1>
+    <p>The best way to reach me is email. I read everything that comes in.</p>
+  </div>
+
+  <section class="mail-card" aria-label="Email">
+    <p class="mail-label">Email</p>
+    <a class="mail-big" href="mailto:ja@vortex1.dev">ja@vortex1.dev</a>
+    <div class="contact">
+      <a class="btn primary" href="mailto:ja@vortex1.dev?subject=Hi%20from%20vortex1.dev">Write me an email</a>
+      <button class="btn" type="button" id="copy-mail">Copy address</button>
+    </div>
+    <p class="mail-note" id="copy-note" aria-live="polite"></p>
+  </section>
+
+  <section class="reach">
+    <div>
+      <h2>Good reasons to email</h2>
+      <ul>
+        <li>Badges and SAOs: orders, questions, or a collab for the next DEF CON</li>
+        <li>LED helmets and builds you'd like made</li>
+        <li>Machining, 3D printing, or printer help</li>
+        <li>Robotics: FRC 5940 BREAD, scouting, or the dashboard on this site</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Elsewhere</h2>
+      <ul class="elsewhere">
+        <li><a href="https://github.com/vortexcodes" target="_blank" rel="noopener">GitHub</a> <span>Code for the helmet, badges and this site</span></li>
+        <li><a href="https://coruscantventures.com" target="_blank" rel="noopener">Coruscant Ventures</a> <span>Where I sell badges</span></li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <span>&copy; 2026 Jones Anderson</span>
+    <nav aria-label="Footer">
+      <a href="mailto:ja@vortex1.dev">ja@vortex1.dev</a>
+      <a href="https://github.com/vortexcodes" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://coruscantventures.com" target="_blank" rel="noopener">Coruscant Ventures</a>
+      <a href="changelog.html">Changelog</a>
+      <a href="account.html">Gear accounts</a>
+    </nav>
+  </div>
+</footer>
+<script>
+document.getElementById('copy-mail').onclick = function () {
+  var note = document.getElementById('copy-note');
+  var done = function () { note.textContent = 'Copied ja@vortex1.dev.'; };
+  if (navigator.clipboard) navigator.clipboard.writeText('ja@vortex1.dev').then(done, function () { note.textContent = 'Copy failed. The address is ja@vortex1.dev.'; });
+  else note.textContent = 'The address is ja@vortex1.dev.';
+};
+</script>
+</body>
+</html>

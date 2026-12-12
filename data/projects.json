@@ -97,7 +97,10 @@
         "media/work/smartao-front.jpg",
         "media/work/smartao-back.jpg",
         "media/saomanysaos/IMG_3310.webp",
-        "media/saomanysaos/extra-badges-v0-n7fi99pc3slf1.webp"
+        "media/saomanysaos/extra-badges-v0-n7fi99pc3slf1.webp",
+        "media/saomanysaos/IMG_3302.webp",
+        "media/saomanysaos/image_2025-05-27_171646045.webp",
+        "media/saomanysaos/sao-many-saos-badge-final-assembly-v0-56k7kgeqljgf1.webp"
       ],
       "facts": {
         "Standard": "SAO v1.69bis, 25 ports",
@@ -145,7 +148,10 @@
         "media/ama-about-my-3d-printed-deadmau5-helmet-v0-mi3koo1pnc2g1.webp",
         "media/ama-about-my-3d-printed-deadmau5-helmet-v0-ur5uyhionc2g1.webp",
         "media/ama-about-my-3d-printed-deadmau5-helmet-v0-nxibaufonc2g1.webp",
-        "media/ama-about-my-3d-printed-deadmau5-helmet-v0-mnqnxeponc2g1.webp"
+        "media/ama-about-my-3d-printed-deadmau5-helmet-v0-mnqnxeponc2g1.webp",
+        "media/WhatsApp Image 2025-12-18 at 18.16.33 (3).jpeg",
+        "media/WhatsApp Image 2025-12-18 at 18.16.33 (6).jpeg",
+        "media/WhatsApp Image 2025-12-18 at 18.16.33 (2).jpeg"
       ],
       "videos": [
         "media/WhatsApp Video 2025-12-18 at 18.16.33.mp4",
@@ -166,10 +172,10 @@
       "name": "Billet Mac Mini Case",
       "sort": "2026-09",
       "when": "Fall 2026",
-      "kind": "Machining",
+      "kind": "Robotics",
       "status": "In progress",
       "featured": true,
-      "summary": "A case machined from solid aluminum that doubles as the heatsink for a bare M4 Mac mini logic board. No fan, no stock power supply.",
+      "summary": "A sealed case for the M4 Mac mini that runs vision on my FRC team's robot, designed to be machined from billet aluminum so the case itself is the heatsink. No fan, no stock power supply.",
       "cover": "media/work/mac-mini-case-2.jpg",
       "photos": [
         "media/work/mac-mini-case-2.jpg",
@@ -181,12 +187,16 @@
         "Machine": "Haas Super Mini Mill",
         "Material": "Billet aluminum",
         "Cooling": "Passive. Fins on the lid, a pedestal touches the SoC",
-        "Power in": "XT60 on the back, 12.6 V DC"
+        "Power in": "XT60 on the back, 12.6 V DC",
+        "For": "FRC 5940 BREAD's robot coprocessor",
+        "Status": "CAD assembly done, dialing in fit with PLA test prints"
       },
       "details": [
         "The board is stripped of its fan, power supply, and stock heatsink",
         "The board mounts SoC-up and screws into the case; rear ports stay open"
-      ]
+      ],
+      "team": true,
+      "writeup": "<p>BREAD's robot runs its vision code on an M4 Mac mini. The stock enclosure is bigger than it needs to be, its fan pulls dust in, and the USB-C cables can work loose. I'm designing a replacement around the bare logic board: a case cut from billet aluminum that seals the board in and pulls heat out through fins on the lid.</p><h3>Design targets</h3><ul><li>Fully sealed against dust</li><li>Better heat dissipation than the stock case</li><li>Machinable in our shop</li><li>USB-C cables held in securely</li><li>Small and lightweight</li></ul><h3>Getting dimensions</h3><p>I took the Mac mini apart to measure the board, then put it back together because the robot needed it for the offseason events without the billet case. I wrapped it in tape so dust wouldn't get in while I kept working on the CAD.</p><h3>Questioning my own project</h3><p>Partway through I pushed back on it. The case needs a lot of small features and different taps, it would likely weigh more than the stock case, and teams running other coprocessors mostly just conformal coat them. We talked through outsourcing the machining or printing it instead, and a teammate made a printed case with better cable retention to try at MadTown while the billet version kept going.</p><h3>Where it is now</h3><p>The general assembly is done in CAD. I'm pinning down the last dimensions with PLA test prints of the frame around the board before any aluminum gets cut.</p>"
     },
     {
       "slug": "fixture-plate",
@@ -207,17 +217,18 @@
         "Material": "MIC-6 aluminum tooling plate",
         "Features": "1/4-20 tapped grid and dowel holes",
         "Sized for": "The stock Haas vise"
-      }
+      },
+      "writeup": "<p>A fixture plate makes odd-shaped parts easier to hold on the mill. Instead of fighting the vise, you bolt the part to a grid of tapped holes and push it against dowel pins in reamed holes, so the next part lands in exactly the same place.</p><p>I made this one from MIC-6 cast tooling plate, which comes flat and stays flat, and sized it to sit in the stock vise on the Haas Super Mini Mill. We machined it in the robotics shop: a 1/4-20 tapped grid and a set of reamed dowel holes for locating work.</p>"
     },
     {
       "slug": "delta-printer",
-      "name": "Doron Velta Delta style 3d printer",
+      "name": "Doron Velta Delta Printer",
       "sort": "2025-09",
       "when": "Fall 2025",
       "kind": "Printers",
       "status": "Finished",
       "featured": true,
-      "summary": "A delta printer with a printed blue-and-purple frame. Later I taught it to play music with its stepper motors.",
+      "summary": "A Doron Velta delta printer I built with a printed blue-and-purple frame. Later I taught it to play music with its stepper motors.",
       "cover": "media/work/delta-1.jpg",
       "photos": [
         "media/work/delta-1.jpg",
@@ -227,7 +238,18 @@
         "Firmware": "Klipper",
         "Drivers": "TMC2209",
         "Arms": "215 mm"
-      }
+      },
+      "writeup": "<p>The Doron Velta is an open-source delta printer. Instead of X and Y axes, three carriages ride up and down three towers and the nozzle hangs between them on arms, so every move is all three motors working together. It's great to watch and harder to tune than a normal printer.</p><p>I built mine with a printed frame in blue and purple, TMC2209 drivers and 215 mm arms, running Klipper. It became my test machine for weird ideas: I wrote a <a href=\"gcode-simulator.html\">G-code simulator</a> that shows the arms in 3D and flags moves that would crash, and a script that makes it <a href=\"project.html?p=printer-music\">play songs with its steppers</a>.</p>",
+      "links": [
+        {
+          "label": "G-code simulator",
+          "href": "gcode-simulator.html"
+        },
+        {
+          "label": "Delta Printer Music",
+          "href": "project.html?p=printer-music"
+        }
+      ]
     },
     {
       "slug": "voron-24",
@@ -237,7 +259,7 @@
       "kind": "Printers",
       "status": "Finished",
       "featured": true,
-      "summary": "A Voron 2.4 CoreXY printer I built over the the corse of 3 months with a custom extruder mount and my own version of klipper running to allow non plainer 3d printing",
+      "summary": "A Voron 2.4 CoreXY printer I built over three months, with a custom extruder mount and my own version of Klipper for non-planar printing.",
       "cover": "media/work/voron-24-1.jpg",
       "photos": [
         "media/work/voron-24-1.jpg"
@@ -245,8 +267,9 @@
       "facts": {
         "Kinematics": "CoreXY with a flying gantry",
         "Firmware": "Klipper",
-        "Controller": "Octopus v3"
-      }
+        "Controller": "BTT Octopus"
+      },
+      "writeup": "<p>The Voron 2.4 is an open-source CoreXY printer with a flying gantry: the bed stays still and the whole gantry moves up and down on four Z motors, which also lets it level itself. I built mine over about three months on a BTT Octopus board running Klipper.</p><p>I designed my own extruder mount for it and run my own version of Klipper so it can print non-planar: the nozzle moves in Z while it prints, instead of only finishing one flat layer at a time.</p>"
     },
     {
       "slug": "mandalorian-helmet",
@@ -295,7 +318,8 @@
         "Board": "BTT SKR Pico with a CB1 host",
         "Firmware": "Klipper, sensorless homing",
         "Next": "Rapid Burner toolhead: Dragon UHF, Orbiter 2.5, ZeroClick"
-      }
+      },
+      "writeup": "<p>The V0.2 is Voron's smallest printer, a 120 mm cube build volume in a frame you can carry. I wanted something small and fast to bring places, so I picked up a Formbot kit and configured it from scratch.</p><p>It runs on a BTT SKR Pico with a CB1 as the Klipper host. I got sensorless homing working on Klipper. Next is a Rapid Burner toolhead with a Dragon UHF hotend, an Orbiter 2.5 extruder and a ZeroClick probe.</p>"
     },
     {
       "slug": "printer-music",
@@ -315,7 +339,13 @@
         "Microstepping drops from 16× to 4× during playback for more volume",
         "Percussion is a short, fast Z move; direction alternates so Z doesn't drift",
         "Separate 10-second tuning files for each note, checked with a phone tuner"
-      ]
+      ],
+      "cover": "media/work/delta-2.jpg",
+      "photos": [
+        "media/work/delta-2.jpg",
+        "media/work/delta-1.jpg"
+      ],
+      "writeup": "<p>Stepper motors hum at a pitch set by how fast they step, so if you move a carriage at exactly the right speed, the motor plays a note. I wrote a Python script that turns songs into G-code for my <a href=\"project.html?p=delta-printer\">delta printer</a>, and the printer plays them.</p><h3>How it works</h3><p>Each note's carriage speed is its frequency divided by the steps per millimeter. During playback the script drops microstepping from 16× to 4×, because coarser steps are louder. It can play chords, and percussion hits are short, fast Z moves that alternate direction so the head doesn't drift over the song.</p><p>To tune it I made a separate 10-second file for each note and checked it with a phone tuner. So far it plays Happy Birthday and the Imperial March.</p>"
     },
     {
       "slug": "sylvania-map",
@@ -329,7 +359,8 @@
         "Size": "115 × 81 mm",
         "Colors": "Ground, water, route, labels",
         "Data": "CalTopo track, AWS terrain tiles, OpenStreetMap lakes"
-      }
+      },
+      "writeup": "<p>I wanted a physical map of a canoe route through the Sylvania Wilderness, so I wrote a script that turns my CalTopo track into a 3D-printable terrain model. Elevation comes from AWS terrain tiles, the lakes from OpenStreetMap, and the route sits on top.</p><p>It prints in four colors, ground, water, route and labels, and comes out 115 × 81 mm: small enough to keep on a desk.</p>"
     },
     {
       "slug": "brass-scriber",
@@ -342,7 +373,8 @@
       "facts": {
         "Body": "360 brass round stock",
         "Tip": "Hardened steel needle, epoxied"
-      }
+      },
+      "writeup": "<p>A scriber scratches layout lines onto metal before you cut it. I turned the body from 360 brass round stock on the lathe and epoxied a hardened steel needle into the end as the tip.</p>"
     },
     {
       "slug": "ridge",
@@ -369,7 +401,12 @@
           "href": "media/ski-gear-selector/index.html"
         }
       ],
-      "note": "Needs your own Anthropic API key, entered in the app's settings."
+      "note": "Needs your own Anthropic API key, entered in the app's settings.",
+      "cover": "media/work/ridge-1.jpg",
+      "photos": [
+        "media/work/ridge-1.jpg"
+      ],
+      "writeup": "<p>RIDGE answers one question before a ski day at Sugar Bowl: what do I wear? It pulls the NOAA forecast for Donner Summit, adds the things a forecast can't tell it, like avalanche danger and snow surface, and asks Claude to pick a full kit from the gear I've saved.</p><p>The answer is a layering stack in the order I put it on, the best ski from my quiver for the day, and head gear. It's one HTML file with no backend.</p>"
     },
     {
       "slug": "family-agent",
@@ -383,14 +420,15 @@
         "Hardware": "M4 Mac mini",
         "Software": "Hermes Agent",
         "Connects to": "Google Workspace, Telegram, voice, home automation"
-      }
+      },
+      "writeup": "<p>Family Agent is a home assistant running on an M4 Mac mini with Hermes Agent. It handles family admin through Google Workspace and can be reached over Telegram or by voice, and it connects to home automation. I'm still building it out.</p>"
     },
     {
       "slug": "frc-cheat-sheet",
       "name": "FRC 2026 Cheat Sheet",
       "sort": "2026-01",
       "when": "January 2026",
-      "kind": "Robotics team",
+      "kind": "Robotics",
       "status": "Finished",
       "team": true,
       "summary": "A printable rules and strategy reference for the 2026 REBUILT game, made for my team, FRC 5940 BREAD.",
@@ -406,7 +444,88 @@
           "label": "Team 5940 dashboard",
           "href": "frc.html"
         }
-      ]
+      ],
+      "cover": "media/work/frc-cheat-sheet-1.jpg",
+      "photos": [
+        "media/work/frc-cheat-sheet-1.jpg"
+      ],
+      "writeup": "<p>When FIRST revealed the 2026 game, REBUILT, at kickoff on January 10, I made a one-page reference for my team: match structure and timing, scoring, ranking points, penalties, robot rules and field dimensions. It's made to be printed.</p>"
+    },
+    {
+      "slug": "panko-coral-shooter",
+      "name": "Panko Coral Shooter",
+      "sort": "2025-11",
+      "when": "Fall 2025",
+      "kind": "Robotics",
+      "status": "Finished",
+      "team": true,
+      "summary": "An offseason prototype shooter for the 2025 game's coral, built with my Panko group on FRC 5940 BREAD. It went from drill motors on a test rig to Falcons and a pocketed aluminum design.",
+      "facts": {
+        "Team": "FRC 5940 BREAD, Panko",
+        "Game": "2025 REEFSCAPE (coral)",
+        "Motors": "Two drills, then Falcon 500s",
+        "Plates": "1/4 in aluminum, 1/8 in polycarbonate",
+        "Weight": "About 12 lb in CAD"
+      },
+      "details": [
+        "Seventh version of the prototype by the time we added Falcons",
+        "Compression set to 25% on the flywheels",
+        "Tested on drill motors at about a foot above the L4 branch",
+        "Lathed the shafts and spacers in the team shop"
+      ],
+      "writeup": "<p>Panko is BREAD's offseason project for newer members: sophomores lead subsystem groups and freshmen learn to prototype on a game close to the last season's. I was in the shooter group, and our job was to fire coral.</p><h3>Prototyping</h3><p>We started with two drills driving the flywheels on a test rig. Turning the shooter vertical gave us much better vertical accuracy at the cost of horizontal accuracy, which guides or rails could fix. We set the compression to 25%, added spacers, took out the support beams to simplify it and made it more compact. On drill motors it could put coral about a foot higher than L4.</p><p>I also designed a test jig with 2×4s that rotate to different angles, because the shooter was much more consistent on a fixed mount. By the seventh version we had two Falcons on it, which a teammate helped get running.</p><h3>Real CAD</h3><p>Then we turned it into a mechanism that could go on a robot: aluminum side plates so it wouldn't flex side to side, a fully pocketed 1/4 in aluminum plate with a half-depth pocketed 1/8 in polycarbonate plate riveted to it, a 3D-printed plate for the coral to slide along in the first stage, bearing retention, belts and sprockets. We worked with the pivot group so it would fit their design. It came to about 12 lb in CAD.</p><p>Then we started fabricating: printing the first stage and lathing the spacers and shafts.</p>"
+    },
+    {
+      "slug": "rebuilt-prototypes",
+      "name": "REBUILT Season Prototypes",
+      "sort": "2026-01",
+      "when": "January 2026",
+      "kind": "Robotics",
+      "status": "Finished",
+      "team": true,
+      "summary": "Build-season prototyping for FRC 5940 BREAD's 2026 robot: an intake that held every ball we owned, spindexer tests, and a climber we loaded until it broke.",
+      "facts": {
+        "Team": "FRC 5940 BREAD",
+        "Game": "2026 REBUILT",
+        "Intake": "Held about 70 fuel",
+        "Climber": "Climbed at about 145 lb, broke near 190 lb",
+        "Season": "Won SF, Sacramento and the Archimedes Division"
+      },
+      "writeup": "<p>In the first weeks of the 2026 season I worked on prototypes for the game's mechanisms. The game, REBUILT, has robots collecting foam balls called fuel, shooting them into a hub, and climbing a tower at the end.</p><h3>Intake</h3><p>Our intake prototype ended up holding every ball we owned, about 70. Fuel could get stuck on the bottom roller when it was full, but it never ripped the balls, and a piece of wood that balls were catching on got moved in the next version.</p><h3>Spindexer</h3><p>We tested a spindexer, a spinning floor that feeds balls toward the shooter. One thing we learned the hard way: a higher brush density only made it worse.</p><h3>Climber</h3><p>For the level 1 climb we built the climber onto a drive base and test bench, about 77 lb on its own and close to 90 lb with a battery. The first gearbox couldn't lift it once we added 65 lb of weight spread across the front, middle and back, about 40 lb less than we wanted to test with. With three 5:1 stages it climbed at around 145 lb total. We kept loading it until something broke, at about 190 lb.</p><p>The team's robot that season won the San Francisco and Sacramento district events, then went undefeated in qualifications and won the Archimedes Division at the Championship in Houston.</p>"
+    },
+    {
+      "slug": "spindexer-workshop",
+      "name": "Freshman Spindexer Workshop",
+      "sort": "2026-08",
+      "when": "August 2026",
+      "kind": "Robotics",
+      "status": "Finished",
+      "team": true,
+      "summary": "A recruiting workshop I planned and ran with two teammates: freshmen machined, built and tuned a spindexer in an afternoon, so they could see a box of parts turn into a working mechanism.",
+      "facts": {
+        "Team": "FRC 5940 BREAD",
+        "Machines": "CNC router and lathes",
+        "Groups": "Two spindexers, four sub-teams",
+        "Why": "Freshman turnout had dropped from 50 to 22"
+      },
+      "writeup": "<p>Recruiting was down. The year before, about 50 freshmen came to the second workshop; this year it was 22. We need around 15 people to scout at district events and more for fabrication, so I wanted workshops to be fun and to show new people why the things they make matter.</p><h3>The plan</h3><p>I redesigned an older spindexer prototype of the team's to be more durable and easier to test, and printed the main parts myself because they were too big for the school printers. Two teammates and I precut the larger parts so the day wouldn't stall on machine time.</p><p>At the workshop we split the freshmen into two teams building two spindexers, each broken into two sub-teams led by a sophomore. One sub-team went to the CNC router first and the other to the lathe, with a short explanation of what each machine does. Every freshman got to make their own pass on the lathe, then the groups swapped machines. Once the parts were cut, they would assemble the spindexer and tune it: wheel sizes, flaps or no flaps, where the kicker roller goes, anything that got more balls through. The first day covered the machine rotations, and assembly carried into the next workshop.</p><h3>What I'd change</h3><p>The groups were too big for assembly to go smoothly, even split in half. For the next session the plan was parts bins for each team, slides explaining assembly, and the CAD split into two halves so both sub-teams had something to build. Next time I'd add a third spindexer so each group is three to five people instead of seven.</p>"
+    },
+    {
+      "slug": "offseason-2026",
+      "name": "Offseason 2026: Fixes and Pit",
+      "sort": "2026-10",
+      "when": "Fall 2026",
+      "kind": "Robotics",
+      "status": "Finished",
+      "team": true,
+      "summary": "Keeping BREAD's robots running through five offseason events: shooter and indexer fixes, break lists between matches, and a reorganized pit. The team won CalGames.",
+      "facts": {
+        "Team": "FRC 5940 BREAD",
+        "Events": "Sunset Showdown, Chezy Champs, 10th Street, CalGames, MadTown",
+        "Best result": "Won CalGames (1st pick, Alliance 1)",
+        "Robots": "Lemon Puff and Crumbs (the B-bot)"
+      },
+      "writeup": "<p>After the season the team kept competing: Sunset Showdown, Chezy Champs, the 10th Street Throwdown, CalGames, which we won, and MadTown. Offseason is when parts that survived the season finally wear out, so a lot of my work was finding what was breaking and fixing it before the next match.</p><h3>Shooter and indexer</h3><p>When the B-bot's shooter first fired, balls kept jamming on the way in. My read was that a TPU flap rotated in and physically blocked the path, and that there was a dead zone where balls sat with no roller touching them. A printed GT3 pulley was also melting, so I reworked its geometry and the team ordered aluminum ones.</p><h3>Between matches</h3><p>At events I added to the break lists: loose belts, a shooter ground bolt, swerve modules to swap, foam that fell off the polycarbonate. Back at the shop I worked on the robot's Mac mini coprocessor and <a href=\"project.html?p=mac-mini-case\">its case</a>.</p><h3>The pit</h3><p>With a teammate I reorganized the Sortimo storage in our pit. Taking out the vacuum and moving the center support post over an inch let us stack the last two Sortimo cases on top of the rest.</p>"
     }
   ]
 }
