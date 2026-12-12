@@ -246,6 +246,12 @@ select {
 .empty p { margin: 0; color: var(--ink-2); }
 
 /* ---------- contact ---------- */
+.contact-hero { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: clamp(20px, 4vw, 40px); align-items: stretch; margin-bottom: 48px; }
+.contact-hero .mail-card { margin-bottom: 0; display: flex; flex-direction: column; justify-content: center; }
+.contact-photo { margin: 0; }
+.contact-photo img { display: block; width: 100%; height: 100%; max-height: 520px; object-fit: cover; border: 1.5px solid var(--ink); }
+.contact-photo figcaption { margin-top: 8px; font-size: var(--step--1); color: var(--muted); }
+@media (max-width: 720px) { .contact-hero { grid-template-columns: 1fr; } .contact-photo img { max-height: 420px; } }
 .mail-card { border: 1.5px solid var(--ink); background: var(--surface); padding: clamp(24px, 5vw, 48px); margin-bottom: 48px; }
 .mail-label { margin: 0 0 6px; color: var(--brass); font-size: var(--step--1); text-transform: uppercase; letter-spacing: 0.08em; }
 .mail-big { display: inline-block; font: 800 clamp(2.4rem, 9vw, 6rem)/1 var(--display); color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }

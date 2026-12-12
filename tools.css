@@ -1488,3 +1488,20 @@
   .frc-card, .frc-rankings-table { min-width: 0; }
   .frc-rankings-body, .frc-matches-body { overflow-x: auto; }
 }
+
+/* FRC season schedule */
+.frc-season-card .frc-card-header { flex-wrap: wrap; }
+.frc-season-cal { margin-left: auto; }
+.frc-season-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.frc-season-item {
+    width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center;
+    text-align: left; font: inherit; color: inherit; cursor: pointer;
+    background: transparent; border: 1.5px solid var(--rule); border-radius: 8px; padding: 10px 14px;
+}
+.frc-season-item:hover { border-color: var(--accent); }
+.frc-season-item.active { border-color: var(--accent); background: var(--accent-soft); }
+.frc-season-name { font-weight: 600; }
+.frc-season-meta { grid-column: 1; font-size: 0.9rem; color: var(--muted); }
+.frc-season-tag { grid-column: 2; grid-row: 1 / span 2; font-size: 0.85rem; color: var(--accent); white-space: nowrap; }
+.frc-season-tag.live { color: var(--red); font-weight: 600; }
+.frc-season-tag.done { color: var(--muted); }

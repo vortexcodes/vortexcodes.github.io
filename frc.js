@@ -10,7 +10,9 @@
     const COMP_LEVELS = { qm: 'Quals', qf: 'Quarters', sf: 'Semis', f: 'Finals' };
     const COMP_ORDER = { qm: 0, qf: 1, sf: 2, f: 3 };
 
-    let currentYear = new Date().getFullYear();
+    const THIS_YEAR = new Date().getFullYear();
+    let currentYear = THIS_YEAR;
+    let seasonEvents = [];
     let currentEventKey = null;
     let currentEventDetails = null;
     let currentMatches = [];
@@ -159,7 +161,8 @@
     function renderYearSelector() {
         var sel = document.getElementById('frc-year');
         sel.innerHTML = '';
-        for (var y = currentYear; y >= 2020; y--) {
+        // Next year's season shows up as soon as TBA lists our events for it.
+        for (var y = THIS_YEAR + 1; y >= 2020; y--) {
             var opt = document.createElement('option');
             opt.value = y;
             opt.textContent = y + ' Season';
@@ -844,6 +847,7 @@
     async function loadEventData(eventKey) {
         if (!eventKey) return;
         currentEventKey = eventKey;
+        markSeasonActive();
 
         try {
             var results = await Promise.all([
@@ -885,6 +889,8 @@
             // Filter to official events (regionals, districts, championships)
             var official = events.filter(function (e) { return e.event_type <= 6; });
             renderEventSelector(official);
+            seasonEvents = official;
+            renderSeason(official, year);
 
             var autoEvent = findCurrentOrNextEvent(official);
             if (autoEvent) {
@@ -895,6 +901,115 @@
         } catch (err) {
             showError('Failed to load events: ' + err.message);
         }
+    }
+
+    // --- Season schedule ---
+    function todayStr() {
+        var d = new Date();
+        return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+    }
+
+    function escHtml(s) {
+        return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+        });
+    }
+
+    function eventPlace(ev) {
+        return [ev.city, ev.state_prov].filter(Boolean).join(', ');
+    }
+
+    function daysUntil(dateStr) {
+        var a = new Date(todayStr() + 'T12:00:00'), b = new Date(dateStr + 'T12:00:00');
+        return Math.round((b - a) / 86400000);
+    }
+
+    function renderSeason(events, year) {
+        var title = document.getElementById('frc-season-title');
+        var body = document.getElementById('frc-season-body');
+        var btn = document.getElementById('frc-btn-season-cal');
+        title.textContent = year + ' Season';
+        btn.style.display = events.length ? '' : 'none';
+        if (!events.length) {
+            body.innerHTML = '<p class="frc-muted">No events listed for ' + year + ' yet.</p>';
+            return;
+        }
+        var today = todayStr();
+        var html = '<ul class="frc-season-list">';
+        events.forEach(function (ev) {
+            var when;
+            if (ev.start_date <= today && ev.end_date >= today) when = '<span class="frc-season-tag live">Happening now</span>';
+            else if (ev.start_date > today) {
+                var n = daysUntil(ev.start_date);
+                when = '<span class="frc-season-tag">In ' + n + ' day' + (n === 1 ? '' : 's') + '</span>';
+            } else when = '<span class="frc-season-tag done">Done</span>';
+            var dates = formatEventDate(ev.start_date) + (ev.end_date !== ev.start_date ? ' \u2013 ' + formatEventDate(ev.end_date) : '');
+            html += '<li><button type="button" class="frc-season-item' + (ev.key === currentEventKey ? ' active' : '') + '" data-key="' + escHtml(ev.key) + '">' +
+                '<span class="frc-season-name">' + escHtml(ev.short_name || ev.name) +
+                (ev.week != null && ev.event_type === 1 ? ' <span class="frc-muted">Week ' + (ev.week + 1) + '</span>' : '') + '</span>' +
+                '<span class="frc-season-meta">' + dates + (eventPlace(ev) ? ' \u00b7 ' + escHtml(eventPlace(ev)) : '') + '</span>' +
+                when + '</button></li>';
+        });
+        html += '</ul>';
+        body.innerHTML = html;
+        body.querySelectorAll('.frc-season-item').forEach(function (b) {
+            b.addEventListener('click', function () {
+                var key = b.getAttribute('data-key');
+                document.getElementById('frc-event').value = key;
+                loadEventData(key);
+            });
+        });
+    }
+
+    function markSeasonActive() {
+        document.querySelectorAll('.frc-season-item').forEach(function (b) {
+            b.classList.toggle('active', b.getAttribute('data-key') === currentEventKey);
+        });
+    }
+
+    function downloadSeasonCalendar() {
+        if (!seasonEvents.length) return;
+        var stamp = icsDate(Date.now());
+        var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//vortex1.dev//FRC 5940 season//EN', 'CALSCALE:GREGORIAN',
+            'X-WR-CALNAME:' + escapeIcs('BREAD 5940 ' + currentYear + ' season')];
+        seasonEvents.forEach(function (ev) {
+            var end = new Date(ev.end_date + 'T12:00:00');
+            end.setDate(end.getDate() + 1);
+            var endStr = end.getFullYear() + pad2(end.getMonth() + 1) + pad2(end.getDate());
+            lines.push('BEGIN:VEVENT',
+                'UID:' + ev.key + '-season@vortex1.dev',
+                'DTSTAMP:' + stamp,
+                'DTSTART;VALUE=DATE:' + ev.start_date.replace(/-/g, ''),
+                'DTEND;VALUE=DATE:' + endStr,
+                'SUMMARY:' + escapeIcs('BREAD 5940 @ ' + ev.name),
+                'LOCATION:' + escapeIcs([ev.location_name, eventPlace(ev)].filter(Boolean).join(', ')),
+                'URL:https://www.thebluealliance.com/event/' + ev.key,
+                'DESCRIPTION:' + escapeIcs('Live matches: https://vortex1.dev/frc.html'),
+                'END:VEVENT');
+        });
+        lines.push('END:VCALENDAR');
+        var blob = new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/calendar;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'frc5940-' + currentYear + '-season.ics';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }
+
+    // Default to the season with the next event: after the last event of the
+    // year, that's next year's (once TBA lists us for it).
+    async function pickDefaultYear() {
+        try {
+            var events = await fetchEvents(THIS_YEAR);
+            var today = todayStr();
+            if (events.some(function (e) { return e.event_type <= 6 && e.end_date >= today; })) return THIS_YEAR;
+            var next = await fetchEvents(THIS_YEAR + 1);
+            if (next.some(function (e) { return e.event_type <= 6; })) return THIS_YEAR + 1;
+        } catch (e) { /* fall through */ }
+        return THIS_YEAR;
     }
 
     async function refreshData() {
@@ -947,7 +1062,13 @@
         document.getElementById('frc-btn-test-cal').addEventListener('click', downloadTestCalendar);
         document.getElementById('frc-btn-test-google').addEventListener('click', openTestGoogleCalendar);
 
-        loadYear(currentYear).then(function () {
+        document.getElementById('frc-btn-season-cal').addEventListener('click', downloadSeasonCalendar);
+
+        pickDefaultYear().then(function (y) {
+            currentYear = y;
+            document.getElementById('frc-year').value = y;
+            return loadYear(y);
+        }).then(function () {
             showLoading(false);
             showDashboard();
             startAutoRefresh();
