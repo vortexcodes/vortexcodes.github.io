@@ -15,7 +15,7 @@
 <header class="site-head">
   <div class="wrap">
     <a class="wordmark" href="index.html">Jones Anderson <small>vortex1</small></a>
-    <nav class="site-nav" aria-label="Main"><a href="index.html" aria-current="page">Work</a><a href="log.html">Build log</a><a href="school.html">School</a><a href="frc.html">FRC</a><a href="gcode-simulator.html">G-code simulator</a><a href="mau5-simulator.html">Mau5head simulator</a><a href="about.html">About</a></nav>
+    <nav class="site-nav" aria-label="Main"><a href="index.html" aria-current="page">Work</a><a href="index.html#robotics">Robotics</a><a href="school.html">School</a><a href="frc.html">FRC</a><a href="gcode-simulator.html">G-code simulator</a><a href="mau5-simulator.html">Mau5head simulator</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav>
   </div>
 </header>
 <main class="wrap">
@@ -23,10 +23,11 @@
     <div>
       <h1>Jones<br>Anderson</h1>
       <p class="lede">I design and build things: LED helmets, DEF CON badges, 3D printers, and parts I machine on CNC mills and lathes.</p>
-      <p class="where">Bay Area, California. I also build robots with FRC team 5940 BREAD.</p>
+      <p class="where">Bay Area, California. I also build robots with <a href="#robotics">FRC team 5940 BREAD</a>.</p>
+      <p class="hero-mail">Email <a href="mailto:ja@vortex1.dev">ja@vortex1.dev</a></p>
       <div class="hero-actions">
         <a class="btn primary" href="#selected">See my work</a>
-        <a class="btn" href="log.html">Read the build log</a>
+        <a class="btn" href="contact.html">Get in touch</a>
       </div>
     </div>
     <figure>
@@ -40,8 +41,14 @@
     <div class="work-grid" id="work-grid"></div>
   </section>
 
+  <section id="robotics">
+    <h2 class="sec-title">Robotics <a href="frc.html">Team 5940 dashboard</a></h2>
+    <p class="sec-lede">I'm on FRC team 5940 BREAD. In 2026 the team won the San Francisco and Sacramento district events and the Archimedes Division at the Championship in Houston, then won CalGames in the offseason. I work on prototyping, fabrication, and keeping the robot running at events.</p>
+    <div class="robo-grid" id="robotics-grid"></div>
+  </section>
+
   <section id="all">
-    <h2 class="sec-title">Everything I've built <a href="log.html">Build log</a></h2>
+    <h2 class="sec-title">Everything I've built</h2>
     <div class="index-wrap">
       <table class="index">
         <thead><tr><th>When</th><th>Project</th><th class="kind">Kind</th><th class="status">Status</th></tr></thead>
@@ -50,10 +57,6 @@
     </div>
   </section>
 
-  <section>
-    <h2 class="sec-title">Latest from the build log <a href="log.html">All entries</a></h2>
-    <div id="latest-log"></div>
-  </section>
 </main>
 <footer class="site-foot">
   <div class="wrap">
