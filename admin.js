@@ -438,7 +438,7 @@
   /* ---------- password ---------- */
   // data/login.json holds the GitHub key locked with your password (PBKDF2 + AES-GCM), so any
   // browser can sign in with just the password. The file is public, so the password has to be strong.
-  var LOGIN_PATH = 'data/login.json', ITER = 600000, MIN_PW = 10;
+  var LOGIN_PATH = 'data/login.json', ITER = 600000, MIN_PW = 16;
   function b64(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))); }
   function unb64(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
   function deriveKey(pw, salt, iter) {
@@ -489,7 +489,7 @@
     return { a: a, b: b, nodes: [el('div', { class: 'ed-grid' }, [field(label, a), field('Same password again', b)])] };
   }
   var PW_HELP = 'Your GitHub key gets saved on the site, locked with this password. The locked copy is public, ' +
-    'so use at least ' + MIN_PW + ' characters you don\'t use anywhere else. A few random words works well.';
+    'so use at least ' + MIN_PW + ' characters you don\'t use anywhere else. Four or more random words works well.';
 
   function passwordSheet(exists) {
     var f = passwordFields(exists ? 'New password' : 'Password');

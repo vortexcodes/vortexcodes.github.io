@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://raw.githubusercontent.com; media-src 'self' https://raw.githubusercontent.com; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Changelog | Jones Anderson</title>
     <link rel="icon" type="image/png" href="media/favicon.png">
@@ -28,6 +29,10 @@
         <section class="changelog-section">
             <div class="changelog-list">
                 <div class="changelog-entry">
+                <span class="changelog-date">12/19/26 @ 12:00</span>
+                <span class="changelog-text">Security and polish pass. Removed the gear accounts page, which kept passwords in plain text in the browser. RIDGE and the FRC viewer now escape outside data before showing it, the main pages have a content security policy, and the editor sign-in moved off the public footer to vortex1.dev/login. Renamed photo files, deleted leftover setup notes, and rewrote the project write-ups in plainer language.</span>
+                </div>
+                <div class="changelog-entry">
                     <span class="changelog-date">12/12/26 @ 14:00</span>
                     <span class="changelog-text">Add BREAD's 2027 season to the FRC viewer with a season schedule and calendar download. Move the G-code simulator and printer music into the Doron Velta project and the Mau5head simulator under Mau5head v2. Retire the School page, add robotics photos, and put a helmet photo on the contact page.</span>
                 </div>
@@ -45,11 +50,11 @@
                 </div>
                 <div class="changelog-entry">
                     <span class="changelog-date">10/28/26 @ 13:45</span>
-                    <span class="changelog-text">Add password sign-in for the site editor: set a password once, then sign in at vortex1.dev/login from any browser without a GitHub key</span>
+                    <span class="changelog-text">Added password sign-in for the site editor, so any browser can sign in at vortex1.dev/login without a GitHub key</span>
                 </div>
                 <div class="changelog-entry">
                     <span class="changelog-date">10/12/26 @ 19:50</span>
-                    <span class="changelog-text">Add a site editor: sign in from the footer to add and edit projects, photos and build log entries without opening GitHub</span>
+                    <span class="changelog-text">Added a site editor for projects, photos and build log entries, so I can update the site without opening GitHub</span>
                 </div>
                 <div class="changelog-entry">
                     <span class="changelog-date">10/12/26 @ 16:30</span>
@@ -57,7 +62,7 @@
                 </div>
                 <div class="changelog-entry">
                     <span class="changelog-date">04/14/26 @ 00:00</span>
-                    <span class="changelog-text">Expand all flowchart nodes to 3-4 sentences with more legal and historical detail</span>
+                    <span class="changelog-text">Little Pink House: longer flowchart steps with more legal and historical detail</span>
                 </div>
                 <div class="changelog-entry">
                     <span class="changelog-date">04/08/26 @ 00:00</span>
@@ -65,7 +70,7 @@
                 </div>
                 <div class="changelog-entry">
                     <span class="changelog-date">03/25/26 @ 00:00</span>
-                    <span class="changelog-text">Make flowchart nodes scrollable so full text is readable</span>
+                    <span class="changelog-text">Little Pink House: flowchart steps scroll so the full text fits</span>
                 </div>
                 <div class="changelog-entry">
                     <span class="changelog-date">03/25/26 @ 00:00</span>
@@ -73,11 +78,11 @@
                 </div>
                 <div class="changelog-entry">
                     <span class="changelog-date">02/19/26 @ 18:00</span>
-                    <span class="changelog-text">Review all recent changes — fix broken favicon paths, about page copyright year, changelog ordering and missing entries</span>
+                    <span class="changelog-text">Fixed broken favicon paths, the About page copyright year, and the order of this changelog</span>
                 </div>
                 <div class="changelog-entry">
                     <span class="changelog-date">02/19/26 @ 08:30</span>
-                    <span class="changelog-text">Fix login form not showing after logout</span>
+                    <span class="changelog-text">Fixed the login form not showing after logging out</span>
                 </div>
                 <div class="changelog-entry">
                     <span class="changelog-date">02/19/26 @ 06:15</span>
@@ -85,23 +90,23 @@
                 </div>
                 <div class="changelog-entry">
                     <span class="changelog-date">02/18/26 @ 07:53</span>
-                    <span class="changelog-text">Revert to original Anthropic-only API code (pre-OpenAI changes)</span>
+                    <span class="changelog-text">RIDGE: went back to the Anthropic API</span>
                 </div>
                 <div class="changelog-entry">
                     <span class="changelog-date">02/18/26 @ 07:47</span>
-                    <span class="changelog-text">Add Anthropic key validation to prevent NetworkError with non-Anthropic keys</span>
+                    <span class="changelog-text">RIDGE: check that the API key is an Anthropic key before using it</span>
                 </div>
                 <div class="changelog-entry">
                     <span class="changelog-date">02/18/26 @ 07:30</span>
-                    <span class="changelog-text">Fix NetworkError: switch from OpenAI to Anthropic API for browser compatibility</span>
+                    <span class="changelog-text">RIDGE: switched from OpenAI to Anthropic, since OpenAI calls failed in the browser</span>
                 </div>
                 <div class="changelog-entry">
                     <span class="changelog-date">02/18/26 @ 06:55</span>
-                    <span class="changelog-text">Add simple account system for saving gear per user</span>
+                    <span class="changelog-text">Added accounts for saving ski gear (removed 12/19/26)</span>
                 </div>
                 <div class="changelog-entry">
                     <span class="changelog-date">02/18/26 @ 06:33</span>
-                    <span class="changelog-text">Fix gap analysis JSON truncation — increase max_tokens 900 to 1800</span>
+                    <span class="changelog-text">RIDGE: fixed the gear-gap check cutting off its answer</span>
                 </div>
                 <div class="changelog-entry">
                     <span class="changelog-date">02/18/26 @ 06:07</span>
@@ -191,7 +196,6 @@
           <a href="https://github.com/vortexcodes" target="_blank" rel="noopener">GitHub</a>
           <a href="https://coruscantventures.com" target="_blank" rel="noopener">Coruscant Ventures</a>
           <a href="changelog.html">Changelog</a>
-          <a href="account.html">Gear accounts</a>
         </nav>
       </div>
     </footer>

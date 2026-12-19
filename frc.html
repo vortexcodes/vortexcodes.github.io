@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://www.thebluealliance.com https://api.statbotics.io; frame-src https:; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>FRC 5940 BREAD | Jones Anderson</title>
     <link rel="icon" type="image/png" href="media/favicon.png">
@@ -52,7 +53,7 @@
 
             <!-- Next Match Countdown -->
             <div id="frc-countdown" class="frc-countdown-card" style="display:none">
-                <div class="frc-info-icon" data-tooltip="Shows when BREAD's next match starts — get ready to watch!">i</div>
+                <div class="frc-info-icon" data-tooltip="When BREAD's next match starts.">i</div>
                 <span class="countdown-label">Next Match</span>
                 <span id="countdown-match" class="countdown-match"></span>
                 <span id="countdown-timer" class="countdown-timer"></span>
@@ -72,16 +73,16 @@
                     <button id="frc-btn-google-all" class="frc-btn" type="button" title="Download the full match schedule and open Google Calendar's import page so you can upload it in two clicks.">Add All to Google Calendar</button>
                     <button id="frc-btn-google" class="frc-btn" type="button" title="Open Google Calendar with the next match pre-filled. For all matches at once, use Add All to Google Calendar.">Add Next to Google Calendar</button>
                     <button id="frc-btn-notify" class="frc-btn" type="button">Enable Notifications</button>
-                    <button id="frc-btn-test" class="frc-btn frc-btn-secondary" type="button" title="Fire a sample notification right now so you can verify the alert works on this event.">Send Test Notification</button>
-                    <button id="frc-btn-test-cal" class="frc-btn frc-btn-secondary" type="button" title="Download a single-event .ics scheduled 6 minutes from now. After importing, the 5-minute alarm fires in about 1 minute.">Test Calendar Event</button>
-                    <button id="frc-btn-test-google" class="frc-btn frc-btn-secondary" type="button" title="Open Google Calendar with a sample event timed so it appears on your calendar in about 1 minute.">Test Google Calendar</button>
+                    <button hidden id="frc-btn-test" class="frc-btn frc-btn-secondary" type="button" title="Fire a sample notification right now so you can verify the alert works on this event.">Send Test Notification</button>
+                    <button hidden id="frc-btn-test-cal" class="frc-btn frc-btn-secondary" type="button" title="Download a single-event .ics scheduled 6 minutes from now. After importing, the 5-minute alarm fires in about 1 minute.">Test Calendar Event</button>
+                    <button hidden id="frc-btn-test-google" class="frc-btn frc-btn-secondary" type="button" title="Open Google Calendar with a sample event timed so it appears on your calendar in about 1 minute.">Test Google Calendar</button>
                 </div>
                 <p id="frc-reminders-status" class="frc-reminders-status"></p>
             </div>
 
             <!-- Live Stream -->
             <div id="frc-stream" class="frc-stream-card">
-                <div class="frc-info-icon" data-tooltip="Live video feed from the competition venue. Only active on event days.">i</div>
+                <div class="frc-info-icon" data-tooltip="The event's live stream. It only shows on event days.">i</div>
                 <div id="frc-stream-embed" class="frc-stream-embed">
                     <div class="frc-stream-placeholder">
                         <span>No live stream available</span>
@@ -97,7 +98,7 @@
                     <div id="frc-team-info" class="frc-card">
                         <div class="frc-card-header">
                             <h3>Team Status</h3>
-                            <div class="frc-info-icon" data-tooltip="BREAD's current ranking, win-loss record, and Ranking Points (RP) at this event. RP determines qualification rankings.">i</div>
+                            <div class="frc-info-icon" data-tooltip="BREAD's rank, win-loss record and Ranking Points (RP) at this event. RP decides the qualification rankings.">i</div>
                         </div>
                         <div id="frc-team-stats" class="frc-team-stats">
                             <div class="frc-stat-card">
@@ -120,7 +121,7 @@
                     <div id="frc-rankings" class="frc-card">
                         <div class="frc-card-header">
                             <h3>Event Rankings</h3>
-                            <div class="frc-info-icon" data-tooltip="How all teams at this event compare. Teams are ranked by Ranking Points (RP) earned in qualification matches. Higher rank = better chance to pick alliance partners for playoffs.">i</div>
+                            <div class="frc-info-icon" data-tooltip="Every team at this event, ranked by the Ranking Points (RP) they earned in qualification matches. The top teams pick their alliance partners for the playoffs.">i</div>
                         </div>
                         <div id="frc-rankings-body" class="frc-rankings-body">
                             <p class="frc-muted">Select an event to view rankings</p>
@@ -134,7 +135,7 @@
                     <div id="frc-matches" class="frc-card">
                         <div class="frc-card-header">
                             <h3>Match Schedule</h3>
-                            <div class="frc-info-icon" data-tooltip="Every match BREAD plays at this event. Green = win, red = loss. Win predictions are powered by Statbotics EPA ratings — a statistical model that measures each team's scoring contribution.">i</div>
+                            <div class="frc-info-icon" data-tooltip="Every match BREAD plays at this event. Green is a win, red is a loss. Win chances come from Statbotics EPA, a rating of how many points each team adds to its alliance.">i</div>
                         </div>
                         <div id="frc-matches-body" class="frc-matches-body">
                             <p class="frc-muted">Select an event to view matches</p>
@@ -153,7 +154,6 @@
           <a href="https://github.com/vortexcodes" target="_blank" rel="noopener">GitHub</a>
           <a href="https://coruscantventures.com" target="_blank" rel="noopener">Coruscant Ventures</a>
           <a href="changelog.html">Changelog</a>
-          <a href="account.html">Gear accounts</a>
         </nav>
       </div>
     </footer>
