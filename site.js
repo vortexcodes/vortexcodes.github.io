@@ -219,10 +219,10 @@
     s.src = 'admin.js?v=3'; s.onload = function () { then && then(); };
     document.body.appendChild(s);
   }
-  var footNav = document.querySelector('.site-foot nav');
-  if (footNav) footNav.appendChild(el('a', { href: '#edit', text: 'Edit site', onclick: function (e) {
-    e.preventDefault(); loadEditor(function () { SiteEdit.open(); });
-  } }));
+  // No public "Edit site" link: the editor opens from vortex1.dev/login (or #edit on any page).
+  window.addEventListener('hashchange', function () {
+    if (location.hash === '#edit') loadEditor(function () { SiteEdit.open(); });
+  });
 
   window.Site = {
     el: el, img: img, url: url, render: render, setData: setData, previews: previews,

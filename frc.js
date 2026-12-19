@@ -3,6 +3,8 @@
     const TEAM_NUM = 5940;
     const TBA_BASE = 'https://www.thebluealliance.com/api/v3';
     const STATBOTICS_BASE = 'https://api.statbotics.io/v3';
+    // TBA read key. A static site can't hide it, and it can only read public match data.
+    // If it ever gets abused, make a new one at thebluealliance.com/account and paste it here.
     const API_KEY = 'AXJEgHS1gv8SBtnQFAZinhvUwgqf9m9gdJZBhwdgNrsumbq2kWrW3YLxwxYIyR5W';
     const REFRESH_ACTIVE = 30000;
     const REFRESH_IDLE = 300000;
@@ -106,8 +108,9 @@
         return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
     }
 
+    // Data from TBA goes into innerHTML, so every value from it is escaped first.
     function teamDisplay(key) {
-        return key.replace('frc', '');
+        return escHtml(String(key).replace('frc', ''));
     }
 
     function isEventToday(eventDetails) {
@@ -245,7 +248,7 @@
     function renderStream(eventDetails) {
         var container = document.getElementById('frc-stream-embed');
         currentEventDetails = eventDetails;
-        var tbaLink = 'https://www.thebluealliance.com/event/' + (currentEventKey || '');
+        var tbaLink = 'https://www.thebluealliance.com/event/' + encodeURIComponent(currentEventKey || '');
 
         // Check if event is happening today
         if (!isEventToday(eventDetails)) {
@@ -275,14 +278,14 @@
         var wc = eventDetails.webcasts[0];
         var src = '';
         if (wc.type === 'twitch') {
-            src = 'https://player.twitch.tv/?channel=' + wc.channel + '&parent=vortex1.dev&parent=localhost';
+            src = 'https://player.twitch.tv/?channel=' + encodeURIComponent(wc.channel) + '&parent=vortex1.dev&parent=localhost';
         } else if (wc.type === 'youtube') {
-            src = 'https://www.youtube.com/embed/' + wc.channel;
-        } else if (wc.type === 'iframe') {
+            src = 'https://www.youtube.com/embed/' + encodeURIComponent(wc.channel);
+        } else if (wc.type === 'iframe' && /^https:\/\//.test(wc.channel || '')) {
             src = wc.channel;
         }
         if (src) {
-            container.innerHTML = '<iframe src="' + src + '" allowfullscreen frameborder="0"></iframe>';
+            container.innerHTML = '<iframe src="' + escHtml(src) + '" allowfullscreen frameborder="0" referrerpolicy="strict-origin-when-cross-origin"></iframe>';
         } else {
             container.innerHTML = '<div class="frc-stream-placeholder"><span>Unsupported stream type</span><a href="' + tbaLink + '" target="_blank" rel="noopener">Watch on The Blue Alliance</a></div>';
         }
@@ -326,9 +329,9 @@
     }
 
     function stripHtml(html) {
-        var tmp = document.createElement('div');
-        tmp.innerHTML = html;
-        return tmp.textContent || tmp.innerText || '';
+        // DOMParser never runs scripts or event handlers, unlike innerHTML on a loose element.
+        var doc = new DOMParser().parseFromString(String(html), 'text/html');
+        return doc.body.textContent || '';
     }
 
     function renderRankings(rankings) {
@@ -344,19 +347,19 @@
         }
 
         var html = '<table class="frc-rankings-table"><thead><tr>';
-        headers.forEach(function (h) { html += '<th>' + h + '</th>'; });
+        headers.forEach(function (h) { html += '<th>' + escHtml(h) + '</th>'; });
         html += '</tr></thead><tbody>';
 
         rankings.rankings.forEach(function (r) {
             var isUs = r.team_key === TEAM_KEY;
             html += '<tr class="' + (isUs ? 'our-team' : '') + '">';
-            html += '<td>' + r.rank + '</td>';
+            html += '<td>' + escHtml(r.rank) + '</td>';
             html += '<td>' + teamDisplay(r.team_key) + (isUs ? ' *' : '') + '</td>';
             var rec = r.record;
-            html += '<td>' + rec.wins + '-' + rec.losses + '-' + rec.ties + '</td>';
+            html += '<td>' + escHtml(rec.wins + '-' + rec.losses + '-' + rec.ties) + '</td>';
             if (r.sort_orders) {
                 r.sort_orders.forEach(function (v) {
-                    html += '<td>' + (typeof v === 'number' ? v.toFixed(1) : v) + '</td>';
+                    html += '<td>' + (typeof v === 'number' ? v.toFixed(1) : escHtml(v)) + '</td>';
                 });
             }
             html += '</tr>';
@@ -392,7 +395,7 @@
             }
 
             html += '<div class="frc-match-row ' + (played ? 'played' : '') + ' ' + (isNext ? 'next' : '') + ' ' + resultClass + '">';
-            html += '<div class="match-name">' + formatMatchName(m) + '</div>';
+            html += '<div class="match-name">' + escHtml(formatMatchName(m)) + '</div>';
             html += '<div class="match-time">' + formatTime(m.predicted_time || m.time) + '</div>';
             html += '<div class="match-alliances">';
 
@@ -402,7 +405,7 @@
                 var isOurs = tk === TEAM_KEY;
                 html += '<span class="' + (isOurs ? 'team-ours' : '') + '">' + teamDisplay(tk) + '</span>';
             });
-            if (played) html += '<span class="match-score">' + m.alliances.red.score + '</span>';
+            if (played) html += '<span class="match-score">' + escHtml(m.alliances.red.score) + '</span>';
             html += '</div>';
 
             // Blue alliance
@@ -411,7 +414,7 @@
                 var isOurs = tk === TEAM_KEY;
                 html += '<span class="' + (isOurs ? 'team-ours' : '') + '">' + teamDisplay(tk) + '</span>';
             });
-            if (played) html += '<span class="match-score">' + m.alliances.blue.score + '</span>';
+            if (played) html += '<span class="match-score">' + escHtml(m.alliances.blue.score) + '</span>';
             html += '</div>';
 
             html += '</div>';

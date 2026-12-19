@@ -4,13 +4,13 @@ My portfolio site, hosted on GitHub Pages.
 
 ## Editing from the site
 
-Go to **vortex1.dev/login** (or click **Edit site** in the footer).
+Go to **vortex1.dev/login** (or add `#edit` to any page's address). There's no public link to the editor.
 
 - **First time:** paste a GitHub key (fine-grained token, this repo only, Contents: read and write; the sign-in box links to a pre-filled form) and pick a password.
 - **After that, on any browser:** just type the password.
 - **Password** in the bar at the bottom changes the password or turns password sign-in off.
 
-The password locks the GitHub key with PBKDF2 + AES-GCM and saves the locked copy to `data/login.json`. That file is public, so use a long password you don't use anywhere else. If the key expires (GitHub keys last up to a year), sign in with a new key and set the password again. If the password ever leaks, delete the key on GitHub (Settings → Developer settings → Fine-grained tokens) and it stops working right away.
+The password locks the GitHub key with PBKDF2 + AES-GCM and saves the locked copy to `data/login.json`. That file is public, so use a long password you don't use anywhere else (the editor asks for at least 16 characters; four or more random words is good). If the key expires (GitHub keys last up to a year), sign in with a new key and set the password again. If the password ever leaks, delete the key on GitHub (Settings → Developer settings → Fine-grained tokens) and it stops working right away.
 
 Once signed in:
 
@@ -32,10 +32,10 @@ Photos are resized to 1600 px JPEGs in the browser and saved to `media/work/`.
 | --- | --- |
 | `index.html` | Home: hero, selected work, robotics, full project index |
 | `project.html?p=slug` | One page per project, built from `data/projects.json` |
-| `contact.html` | Contact page built around ja@vortex1.dev (`/contact` redirects here) |
+| `contact.html`, `contact.js` | Contact page built around ja@vortex1.dev (`/contact` redirects here) |
 | `about.html` | About me and the tools I use |
 | `log.html` | Old build log link; redirects home |
-| `frc.html`, `account.html`, `changelog.html` | Interactive pages (the FRC viewer shows next season as soon as TBA lists our events) |
+| `frc.html`, `changelog.html` | Interactive pages (the FRC viewer shows next season as soon as TBA lists our events) |
 | `gcode-simulator.html`, `mau5-simulator.html` | Simulators, linked from the Doron Velta and Mau5head v2 project pages (not in the nav) |
 | `school.html` | Retired; redirects home |
 | `site.css` | Design tokens and layout for every page |
@@ -47,3 +47,11 @@ Photos are resized to 1600 px JPEGs in the browser and saved to `media/work/`.
 | `login/` | vortex1.dev/login, opens the editor sign-in |
 | `404.html` | Sends old links like `/sao-many-saos` to the right project page |
 | `emma-and-alisa/` | Emma and Alisa's own site at vortex1.dev/emma-and-alisa. Theirs to change; rules for Claude in its `CLAUDE.md` |
+| `.well-known/security.txt`, `robots.txt`, `_config.yml` | Security contact, crawler rules, and the Jekyll setting that publishes `.well-known` |
+
+## Security notes
+
+- The main pages carry a Content-Security-Policy meta tag that only allows scripts from this site. Inline `<script>` blocks and `onclick="..."` attributes won't run on those pages; put code in a `.js` file.
+- Anything from outside (Blue Alliance data, Claude's answers in RIDGE, gear names) is escaped before it goes into the page.
+- The Blue Alliance key in `frc.js` is a read-only key and can't be hidden on a static site. If it gets abused, make a new one on TBA and swap it in.
+- Every page on vortex1.dev shares one origin, including `emma-and-alisa/`, so any script on any page could read the editor's GitHub key from the browser. Keep scripts on this domain trusted.

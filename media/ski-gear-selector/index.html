@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://api.anthropic.com https://api.weather.gov; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RIDGE — Ski Gear</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -166,7 +167,6 @@ header {
       <button class="nav-btn" onclick="nav('gear',this)">My Gear</button>
     </div>
     <button class="key-btn" id="keyBtn" onclick="toggleKeyPanel()" title="API Key Settings">&#9881;</button>
-    <a id="userBtn" class="key-btn" href="/account.html" title="Account" style="text-decoration:none;font-size:13px;font-weight:700"></a>
   </div>
 </header>
 <div class="key-panel" id="keyPanel">
@@ -291,15 +291,28 @@ header {
     </div>
   </div>
 </div>
-<script src="/accounts.js"></script>
 <script>
-// Load gear from account if logged in, otherwise fall back to localStorage
+// Everything that goes into innerHTML passes through esc(): gear names and Claude's answers are text, never markup.
+function esc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function safeUrl(u) { return /^https:\/\/(www\.)?(evo|rei)\.com\//.test(u || '') ? u : ''; }
+// Gear lives in this browser only. The old site accounts kept passwords in plain text here, so move any
+// gear they held into RIDGE's own storage and delete them.
+(function() {
+  try {
+    var accts = JSON.parse(localStorage.getItem('vortex_accounts') || 'null');
+    var user = localStorage.getItem('vortex_session');
+    if (accts && user && accts[user] && accts[user].gear && !localStorage.getItem('ridge3')) {
+      localStorage.setItem('ridge3', JSON.stringify(accts[user].gear));
+    }
+    localStorage.removeItem('vortex_accounts');
+    localStorage.removeItem('vortex_session');
+  } catch (e) {}
+})();
 function loadGear() {
-  var user = Accounts.currentUser();
-  if (user) {
-    var gear = Accounts.getGear(user);
-    if (gear) return gear;
-  }
   return JSON.parse(localStorage.getItem('ridge3') || 'null') || { tops:[], pants:[], head:[], skis:[], safety:[], misc:[] };
 }
 var inv = loadGear();
@@ -386,19 +399,7 @@ async function getKit() {
     avi_danger: +document.getElementById('c-avi').value
   };
   conds.wind_chill_f = Math.round(conds.temp_base_f - conds.wind_mph * 0.7);
-  // Gather connected users' gear for sharing recommendations
-  var connGearInfo = '';
-  if (Accounts.currentUser()) {
-    var connGear = Accounts.getConnectionGear();
-    if (connGear.length) {
-      connGearInfo = '\nCONNECTED FRIENDS\' GEAR (they may lend items):\n';
-      connGear.forEach(function(cg) {
-        connGearInfo += cg.username + '\'s gear: ' + JSON.stringify(cg.gear, null, 2) + '\n';
-      });
-      connGearInfo += '\nIf you notice a connected friend has gear that would be ideal for today\'s conditions and the user is missing that type of item, include a "friend_suggestions" array in your response with recommendations to borrow.\n';
-    }
-  }
-  var prompt = 'You are a ski gear expert. Pick the best combination of gear from this person\'s inventory for today\'s conditions.\nCONDITIONS:\n' + JSON.stringify(conds, null, 2) + '\nINVENTORY:\n' + JSON.stringify(inv, null, 2) + connGearInfo + '\nIMPORTANT ASSUMPTIONS:\n- Assume the skier owns basic essentials even if not listed: ski socks, thin glove liners, basic balaclava/neck gaiter, hand warmers, sunscreen, lip balm, boot warmers, etc.\n- Only recommend items from the misc category if they are explicitly in the inventory, but you may MENTION essentials they should bring in the note even if not listed.\n- If weather conditions suggest the temperature will change significantly during the day (e.g. cold morning warming up later), recommend extra items to bring along and note what can be shed later. For example: "Bring extra mid-layer for cold morning; you can stash it at lunch when it warms up."\n- Think about the FULL day, not just current conditions.\nPick the exact items to wear. For tops you can select multiple items - give the full layering stack in order from skin out. Same for anything where layering makes sense. Skip layers that aren\'t needed.\nFor skis: pick the best ski from the quiver for today. If there\'s a boot listed separately, include it.\nRespond ONLY with this JSON (no markdown):\n{\n  "tops": [\n    { "model": "exact model from inventory", "role": "base layer | mid layer | shell | etc", "why": "1 short reason" }\n  ],\n  "pants": [\n    { "model": "exact model", "role": "description", "why": "1 short reason" }\n  ],\n  "head": [\n    { "model": "exact model", "role": "helmet | goggles | balaclava | gaiter | etc", "why": "short reason" }\n  ],\n  "skis": [\n    { "model": "exact model", "role": "ski | boot | etc", "why": "why this for today" }\n  ],\n  "misc": [\n    { "model": "exact model from inventory misc section", "role": "what it is for", "why": "short reason" }\n  ],\n  "extras": ["things to bring that aren\'t gear items - e.g. hand warmers, sunscreen, extra layer for weather changes"],\n  "friend_suggestions": [\n    { "friend": "username", "model": "gear model name", "why": "reason this would help today" }\n  ],\n  "safety_note": "if backcountry: note on beacon/probe/shovel status from inventory. null if resort.",\n  "note": "1-2 sentence plain-English callout about the day. Mention if weather is expected to change and what to prepare for."\n}\nOnly use models that are ACTUALLY in the inventory for tops/pants/head/skis/misc. If a category is empty, return [].\nFor "extras", list essentials and things to bring for weather changes even if not in inventory.\nFor "friend_suggestions", only include if connected friends\' gear was provided AND they have something useful the user is missing. Otherwise return [] or omit.';
+  var prompt = 'You are a ski gear expert. Pick the best combination of gear from this person\'s inventory for today\'s conditions.\nCONDITIONS:\n' + JSON.stringify(conds, null, 2) + '\nINVENTORY:\n' + JSON.stringify(inv, null, 2) + '\nIMPORTANT ASSUMPTIONS:\n- Assume the skier owns basic essentials even if not listed: ski socks, thin glove liners, basic balaclava/neck gaiter, hand warmers, sunscreen, lip balm, boot warmers, etc.\n- Only recommend items from the misc category if they are explicitly in the inventory, but you may MENTION essentials they should bring in the note even if not listed.\n- If weather conditions suggest the temperature will change significantly during the day (e.g. cold morning warming up later), recommend extra items to bring along and note what can be shed later. For example: "Bring extra mid-layer for cold morning; you can stash it at lunch when it warms up."\n- Think about the FULL day, not just current conditions.\nPick the exact items to wear. For tops you can select multiple items - give the full layering stack in order from skin out. Same for anything where layering makes sense. Skip layers that aren\'t needed.\nFor skis: pick the best ski from the quiver for today. If there\'s a boot listed separately, include it.\nRespond ONLY with this JSON (no markdown):\n{\n  "tops": [\n    { "model": "exact model from inventory", "role": "base layer | mid layer | shell | etc", "why": "1 short reason" }\n  ],\n  "pants": [\n    { "model": "exact model", "role": "description", "why": "1 short reason" }\n  ],\n  "head": [\n    { "model": "exact model", "role": "helmet | goggles | balaclava | gaiter | etc", "why": "short reason" }\n  ],\n  "skis": [\n    { "model": "exact model", "role": "ski | boot | etc", "why": "why this for today" }\n  ],\n  "misc": [\n    { "model": "exact model from inventory misc section", "role": "what it is for", "why": "short reason" }\n  ],\n  "extras": ["things to bring that aren\'t gear items - e.g. hand warmers, sunscreen, extra layer for weather changes"],\n  "safety_note": "if backcountry: note on beacon/probe/shovel status from inventory. null if resort.",\n  "note": "1-2 sentence plain-English callout about the day. Mention if weather is expected to change and what to prepare for."\n}\nOnly use models that are ACTUALLY in the inventory for tops/pants/head/skis/misc. If a category is empty, return [].\nFor "extras", list essentials and things to bring for weather changes even if not in inventory.';
   try {
     var res = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
@@ -413,7 +414,7 @@ async function getKit() {
     if (!match) throw new Error('No JSON in response. Raw: ' + rawText.slice(0, 300));
     renderKit(JSON.parse(match[0]), conds);
   } catch(e) {
-    inner.innerHTML = '<div class="kit-loading" style="color:var(--red)">Claude error: ' + e.message + '<br><br><span style="color:var(--muted2)">Check your API key (&#9881;) and make sure you have gear in your inventory.</span></div>';
+    inner.innerHTML = '<div class="kit-loading" style="color:var(--red)">Claude error: ' + esc(e.message) + '<br><br><span style="color:var(--muted2)">Check your API key (&#9881;) and make sure you have gear in your inventory.</span></div>';
   }
   btn.disabled = false; btn.textContent = "GET TODAY'S KIT";
 }
@@ -426,22 +427,16 @@ function renderKit(kit, conds) {
     if (!items || !items.length) return '';
     var layered = items.length > 1;
     return '<div><div class="kit-section-label">' + icon + ' ' + label + (layered ? ' <span style="font-size:10px;color:var(--muted)">&#8212; ' + items.length + ' LAYERS</span>' : '') + '</div><div class="kit-layers">' + items.map(function(item, i) {
-      return '<div class="kit-item must">' + (layered ? '<div class="ki-num">' + (i+1) + '</div>' : '<div class="ki-num" style="color:var(--green)">&#9658;</div>') + '<div class="ki-body"><div class="ki-gear">' + item.model + '</div><div class="ki-role">' + item.role + '</div><div class="ki-why">' + item.why + '</div>' + (layered ? '<span class="ki-order">' + (i===0?'next to skin':i===items.length-1?'outermost':'middle') + '</span>' : '') + '</div></div>';
+      return '<div class="kit-item must">' + (layered ? '<div class="ki-num">' + (i+1) + '</div>' : '<div class="ki-num" style="color:var(--green)">&#9658;</div>') + '<div class="ki-body"><div class="ki-gear">' + esc(item.model) + '</div><div class="ki-role">' + esc(item.role) + '</div><div class="ki-why">' + esc(item.why) + '</div>' + (layered ? '<span class="ki-order">' + (i===0?'next to skin':i===items.length-1?'outermost':'middle') + '</span>' : '') + '</div></div>';
     }).join('') + '</div></div>';
   }
   var extrasHtml = '';
   if (kit.extras && kit.extras.length) {
     extrasHtml = '<div><div class="kit-section-label">&#127890; ALSO BRING</div><div class="kit-layers">' + kit.extras.map(function(e) {
-      return '<div class="kit-item warn"><div class="ki-num" style="color:var(--warn)">+</div><div class="ki-body"><div class="ki-gear">' + e + '</div></div></div>';
+      return '<div class="kit-item warn"><div class="ki-num" style="color:var(--warn)">+</div><div class="ki-body"><div class="ki-gear">' + esc(e) + '</div></div></div>';
     }).join('') + '</div></div>';
   }
-  var friendHtml = '';
-  if (kit.friend_suggestions && kit.friend_suggestions.length) {
-    friendHtml = '<div><div class="kit-section-label">&#129309; BORROW FROM FRIENDS</div><div class="kit-layers">' + kit.friend_suggestions.map(function(f) {
-      return '<div class="kit-item" style="border-left-color:var(--accent)"><div class="ki-num" style="color:var(--accent)">&#8594;</div><div class="ki-body"><div class="ki-gear">' + f.model + '</div><div class="ki-role">Ask ' + f.friend + '</div><div class="ki-why">' + f.why + '</div></div></div>';
-    }).join('') + '</div></div>';
-  }
-  inner.innerHTML = '<div class="kit-head"><div class="kit-title">' + (conds.mode==='bc'?'&#127956; BC KIT':'&#127935; KIT') + ' &#8212; SUGAR BOWL</div><div class="kit-date">' + new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}).toUpperCase() + '</div></div><div class="avi-bar avi-bg' + avi + '"><div class="avi-num avi-d' + avi + '">' + avi + '</div><div class="avi-txt"><div class="avi-name">' + aviNames[avi] + ' AVALANCHE DANGER</div><div class="avi-sub">' + conds.temp_base_f + '&deg;F base &middot; wind chill ' + conds.wind_chill_f + '&deg;F &middot; ' + (conds.precip==='none'?'clear':conds.precip) + ' &middot; ' + conds.surface + '</div><a class="avi-link" href="https://www.sierraavalanchecenter.org/forecasts" target="_blank">Full SAC forecast &#8599;</a></div></div><div class="kit-sections">' + section('tops','TOPS','&#129405;') + section('pants','PANTS','&#129657;') + section('head','HEAD','&#9937;&#65039;') + section('skis','SKIS','&#127935;') + section('misc','MISC','&#127890;') + (kit.safety_note ? '<div><div class="kit-section-label">&#128308; SAFETY</div><div class="kit-layers"><div class="kit-item crit"><div class="ki-num" style="color:var(--red)">!</div><div class="ki-body"><div class="ki-why">' + kit.safety_note + '</div></div></div></div></div>' : '') + extrasHtml + friendHtml + '</div>' + (kit.note ? '<div class="ai-note">' + kit.note + '</div>' : '');
+  inner.innerHTML = '<div class="kit-head"><div class="kit-title">' + (conds.mode==='bc'?'&#127956; BC KIT':'&#127935; KIT') + ' &#8212; SUGAR BOWL</div><div class="kit-date">' + new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}).toUpperCase() + '</div></div><div class="avi-bar avi-bg' + avi + '"><div class="avi-num avi-d' + avi + '">' + avi + '</div><div class="avi-txt"><div class="avi-name">' + aviNames[avi] + ' AVALANCHE DANGER</div><div class="avi-sub">' + conds.temp_base_f + '&deg;F base &middot; wind chill ' + conds.wind_chill_f + '&deg;F &middot; ' + esc(conds.precip==='none'?'clear':conds.precip) + ' &middot; ' + esc(conds.surface) + '</div><a class="avi-link" href="https://www.sierraavalanchecenter.org/forecasts" target="_blank" rel="noopener">Full SAC forecast &#8599;</a></div></div><div class="kit-sections">' + section('tops','TOPS','&#129405;') + section('pants','PANTS','&#129657;') + section('head','HEAD','&#9937;&#65039;') + section('skis','SKIS','&#127935;') + section('misc','MISC','&#127890;') + (kit.safety_note ? '<div><div class="kit-section-label">&#128308; SAFETY</div><div class="kit-layers"><div class="kit-item crit"><div class="ki-num" style="color:var(--red)">!</div><div class="ki-body"><div class="ki-why">' + esc(kit.safety_note) + '</div></div></div></div></div>' : '') + extrasHtml + '</div>' + (kit.note ? '<div class="ai-note">' + esc(kit.note) + '</div>' : '');
 }
 async function toggleGap() {
   var out = document.getElementById('gapOut');
@@ -476,22 +471,22 @@ async function toggleGap() {
     var html = '';
     if (a.covered && a.covered.length) {
       html += '<div class="gap-sec"><div class="gap-sec-title ok">&#9989; COVERED</div>';
-      html += a.covered.map(function(c) { return '<div class="gap-item"><div class="gap-row"><span>&#10003;</span><span>' + c + '</span></div></div>'; }).join('');
+      html += a.covered.map(function(c) { return '<div class="gap-item"><div class="gap-row"><span>&#10003;</span><span>' + esc(c) + '</span></div></div>'; }).join('');
       html += '</div>';
     }
     if (a.gaps && a.gaps.length) {
       html += '<div class="gap-sec"><div class="gap-sec-title warn">&#9888;&#65039; GAPS</div>';
-      html += a.gaps.map(function(g) { return '<div class="gap-item"><div class="gap-row"><span>' + (g.serious ? '&#128680;' : '&middot;') + '</span><span>' + g.issue + '</span></div>' + (g.suggestion ? '<div class="gap-sug">&#8594; ' + (g.url && g.url !== 'null' ? '<a href="' + g.url + '" target="_blank">' + g.suggestion + '</a>' : g.suggestion) + '</div>' : '') + '</div>'; }).join('');
+      html += a.gaps.map(function(g) { return '<div class="gap-item"><div class="gap-row"><span>' + (g.serious ? '&#128680;' : '&middot;') + '</span><span>' + esc(g.issue) + '</span></div>' + (g.suggestion ? '<div class="gap-sug">&#8594; ' + (safeUrl(g.url) ? '<a href="' + esc(safeUrl(g.url)) + '" target="_blank" rel="noopener">' + esc(g.suggestion) + '</a>' : esc(g.suggestion)) + '</div>' : '') + '</div>'; }).join('');
       html += '</div>';
     }
     if (a.quiver && a.quiver.length) {
       html += '<div class="gap-sec"><div class="gap-sec-title info">&#127935; QUIVER</div>';
-      html += a.quiver.map(function(q) { return '<div class="gap-item"><div class="gap-row"><span>' + (q.positive ? '&#10003;' : '&middot;') + '</span><span>' + q.note + '</span></div>' + (q.suggestion && q.suggestion !== 'null' ? '<div class="gap-sug">&#8594; ' + q.suggestion + '</div>' : '') + '</div>'; }).join('');
+      html += a.quiver.map(function(q) { return '<div class="gap-item"><div class="gap-row"><span>' + (q.positive ? '&#10003;' : '&middot;') + '</span><span>' + esc(q.note) + '</span></div>' + (q.suggestion && q.suggestion !== 'null' ? '<div class="gap-sug">&#8594; ' + esc(q.suggestion) + '</div>' : '') + '</div>'; }).join('');
       html += '</div>';
     }
     out.innerHTML = html || '<div style="padding:16px;color:var(--muted2);font-size:12px;font-family:\'DM Mono\',monospace">No significant gaps found.</div>';
   } catch(e) {
-    out.innerHTML = '<div style="padding:16px;font-size:12px;font-family:\'DM Mono\',monospace"><div style="color:var(--red);margin-bottom:8px">&#9888; Gap analysis failed</div><div style="color:var(--muted2)">' + e.message + '</div>' + (rawText ? '<details style="margin-top:10px"><summary style="color:var(--muted);cursor:pointer">Raw response</summary><pre style="color:var(--muted);font-size:10px;margin-top:6px;white-space:pre-wrap">' + rawText.slice(0,500) + '</pre></details>' : '') + '</div>';
+    out.innerHTML = '<div style="padding:16px;font-size:12px;font-family:\'DM Mono\',monospace"><div style="color:var(--red);margin-bottom:8px">&#9888; Gap analysis failed</div><div style="color:var(--muted2)">' + esc(e.message) + '</div>' + (rawText ? '<details style="margin-top:10px"><summary style="color:var(--muted);cursor:pointer">Raw response</summary><pre style="color:var(--muted);font-size:10px;margin-top:6px;white-space:pre-wrap">' + esc(rawText.slice(0,500)) + '</pre></details>' : '') + '</div>';
   }
 }
 function openModal(section) {
@@ -560,7 +555,7 @@ async function identify() {
       return;
     }
     pendingGear = result;
-    document.getElementById('idCard').innerHTML = '<div style="font-size:10px;font-family:\'DM Mono\',monospace;text-transform:uppercase;letter-spacing:1px;color:var(--green);margin-bottom:5px">&#10003; IDENTIFIED</div><div style="font-size:17px;font-weight:600;margin-bottom:3px">' + result.model + '</div><div style="font-size:13px;color:var(--accent);font-weight:500;margin-bottom:5px">' + result.gearType + '</div><div style="font-size:12px;color:var(--muted2)">' + result.description + '</div>';
+    document.getElementById('idCard').innerHTML = '<div style="font-size:10px;font-family:\'DM Mono\',monospace;text-transform:uppercase;letter-spacing:1px;color:var(--green);margin-bottom:5px">&#10003; IDENTIFIED</div><div style="font-size:17px;font-weight:600;margin-bottom:3px">' + esc(result.model) + '</div><div style="font-size:13px;color:var(--accent);font-weight:500;margin-bottom:5px">' + esc(result.gearType) + '</div><div style="font-size:12px;color:var(--muted2)">' + esc(result.description) + '</div>';
     document.getElementById('editFields').innerHTML = buildEditFields(result);
     document.getElementById('step1').style.display = 'none';
     document.getElementById('step2').style.display = 'block';
@@ -573,11 +568,11 @@ async function identify() {
   btn.textContent = 'ID'; btn.disabled = false;
 }
 function sel(id, val, opts) {
-  return '<select class="fi" id="ef-' + id + '">' + opts.map(function(o) { return '<option value="' + (o.v !== undefined ? o.v : o) + '"' + ((o.v !== undefined ? o.v : o) == val ? ' selected' : '') + '>' + (o.l || o) + '</option>'; }).join('') + '</select>';
+  return '<select class="fi" id="ef-' + id + '">' + opts.map(function(o) { return '<option value="' + esc(o.v !== undefined ? o.v : o) + '"' + ((o.v !== undefined ? o.v : o) == val ? ' selected' : '') + '>' + esc(o.l || o) + '</option>'; }).join('') + '</select>';
 }
 function inp(id, val, ph, type) {
   type = type || 'text';
-  return '<input class="fi" id="ef-' + id + '" value="' + (val || '') + '" placeholder="' + ph + '" type="' + type + '">';
+  return '<input class="fi" id="ef-' + id + '" value="' + esc(val || '') + '" placeholder="' + esc(ph) + '" type="' + type + '">';
 }
 function buildEditFields(r) {
   var s = r.specs || {};
@@ -619,16 +614,12 @@ function renderSec(sec, tagFn) {
   var el = document.getElementById('inv-'+sec);
   if (!inv[sec].length) { el.innerHTML = '<div class="empty-state">Nothing added yet</div>'; return; }
   el.innerHTML = inv[sec].map(function(item, idx) {
-    return '<div class="inv-item"><div><div class="inv-model">' + item.model + '</div>' + (item.gearType ? '<div class="inv-type">' + item.gearType + '</div>' : '') + (item.description ? '<div class="inv-desc">' + item.description + '</div>' : '') + '<div class="inv-tags">' + tagFn(item).filter(Boolean).map(function(t) { return '<span class="tag">' + t + '</span>'; }).join('') + '</div></div><button class="del-btn" onclick="del(\'' + sec + '\',' + idx + ')">&#10005;</button></div>';
+    return '<div class="inv-item"><div><div class="inv-model">' + esc(item.model) + '</div>' + (item.gearType ? '<div class="inv-type">' + esc(item.gearType) + '</div>' : '') + (item.description ? '<div class="inv-desc">' + esc(item.description) + '</div>' : '') + '<div class="inv-tags">' + tagFn(item).filter(Boolean).map(function(t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</div></div><button class="del-btn" onclick="del(\'' + sec + '\',' + idx + ')">&#10005;</button></div>';
   }).join('');
 }
 function del(sec, idx) { inv[sec].splice(idx,1); save(); renderAll(); }
 function save() {
   localStorage.setItem('ridge3', JSON.stringify(inv));
-  // Also save to account if logged in
-  if (Accounts.currentUser()) {
-    Accounts.saveGear(inv);
-  }
 }
 // Migrate old inventories that don't have misc
 if (!inv.misc) inv.misc = [];
@@ -659,20 +650,6 @@ if (!inv.tops.length && !inv.skis.length) {
   };
   save();
 }
-// Show current user in header
-(function() {
-  var btn = document.getElementById('userBtn');
-  var user = Accounts.currentUser();
-  if (user) {
-    btn.textContent = user.charAt(0).toUpperCase();
-    btn.style.borderColor = 'rgba(0,255,136,.4)';
-    btn.style.color = 'var(--green)';
-    btn.title = 'Logged in as ' + user;
-  } else {
-    btn.textContent = '?';
-    btn.title = 'Not logged in - click to create an account';
-  }
-})();
 </script>
 </body>
 </html>
